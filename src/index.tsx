@@ -1,6 +1,7 @@
 import { GitHubSocialPanel } from './panels/GitHubSocialPanel';
+import { CurrentProjectsPanel } from './panels/CurrentProjectsPanel';
 import type { PanelDefinition, PanelContextValue } from './types';
-import { gitHubSocialPanelTools } from './tools';
+import { gitHubSocialPanelTools, currentProjectsPanelTools } from './tools';
 
 /**
  * Export array of panel definitions.
@@ -40,6 +41,34 @@ export const panels: PanelDefinition[] = [
       // Cleanup if needed
     },
   },
+  {
+    metadata: {
+      id: 'git-sync.current-projects',
+      name: 'Current Projects',
+      icon: '📁',
+      version: '0.1.0',
+      author: 'Principal ADE',
+      description:
+        'View repositories you are currently working on with activity status',
+      slices: ['current-projects'],
+      tools: currentProjectsPanelTools,
+    },
+    component: CurrentProjectsPanel,
+
+    onMount: async (context: PanelContextValue) => {
+      // Refresh current projects data if available
+      if (
+        context.hasSlice('current-projects') &&
+        !context.isSliceLoading('current-projects')
+      ) {
+        await context.refresh('repository', 'current-projects');
+      }
+    },
+
+    onUnmount: async (_context: PanelContextValue) => {
+      // Cleanup if needed
+    },
+  },
 ];
 
 /**
@@ -61,11 +90,18 @@ export const onPackageUnload = async () => {
  * Use '@principal-ade/git-sync-panels/tools' to import without React dependencies.
  */
 export {
+  // GitHub Social Panel tools
   gitHubSocialPanelTools,
   gitHubSocialPanelToolsMetadata,
   toggleSocialSectionTool,
   toggleVisibilityTool,
   viewUserProfileTool,
+  // Current Projects Panel tools
+  currentProjectsPanelTools,
+  currentProjectsPanelToolsMetadata,
+  selectProjectTool,
+  setActiveProjectTool,
+  toggleProjectsSectionTool,
 } from './tools';
 
 /**
@@ -77,6 +113,17 @@ export {
   GitHubSocialPanelPreview,
 } from './panels/GitHubSocialPanel';
 export type { GitHubSocialPanelProps } from './panels/GitHubSocialPanel';
+
+export {
+  CurrentProjectsPanel,
+  CurrentProjectsPanelContent,
+  CurrentProjectsPanelPreview,
+} from './panels/CurrentProjectsPanel';
+export type {
+  CurrentProjectsPanelProps,
+  ProjectSession,
+  CurrentActivity,
+} from './panels/CurrentProjectsPanel';
 
 /**
  * Export utility components

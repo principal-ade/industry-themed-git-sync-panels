@@ -60,3 +60,10 @@ export type {
   AuthState,
   ConnectionState,
 } from './presence';
+
+// Re-export current projects types
+export type {
+  ProjectSession,
+  CurrentActivity,
+  CurrentProjectsPanelProps,
+} from '../panels/CurrentProjectsPanel';

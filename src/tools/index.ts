@@ -131,3 +131,125 @@ export const gitHubSocialPanelToolsMetadata: PanelToolsMetadata = {
   description: 'Tools for managing GitHub social connections and presence',
   tools: gitHubSocialPanelTools,
 };
+
+// =============================================================================
+// Current Projects Panel Tools
+// =============================================================================
+
+/**
+ * Tool: Select Project
+ * Selects a project to view details
+ */
+export const selectProjectTool: PanelTool = {
+  name: 'select_project',
+  description: 'Selects a project to view its details',
+  inputs: {
+    type: 'object',
+    properties: {
+      repoId: {
+        type: 'string',
+        description: 'The repository ID (owner/repo format) to select',
+      },
+    },
+    required: ['repoId'],
+  },
+  outputs: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      repoId: { type: 'string' },
+    },
+  },
+  tags: ['project', 'selection', 'navigation'],
+  tool_call_template: {
+    call_template_type: 'panel_event',
+    event_type: 'git-sync.current-projects:select-project',
+  },
+};
+
+/**
+ * Tool: Set Active Project
+ * Sets a project as the currently active/focused project
+ */
+export const setActiveProjectTool: PanelTool = {
+  name: 'set_active_project',
+  description: 'Sets a project as the currently active/focused project',
+  inputs: {
+    type: 'object',
+    properties: {
+      repoId: {
+        type: 'string',
+        description: 'The repository ID (owner/repo format) to set as active',
+      },
+    },
+    required: ['repoId'],
+  },
+  outputs: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      repoId: { type: 'string' },
+    },
+  },
+  tags: ['project', 'active', 'focus'],
+  tool_call_template: {
+    call_template_type: 'panel_event',
+    event_type: 'git-sync.current-projects:set-active',
+  },
+};
+
+/**
+ * Tool: Toggle Projects Section
+ * Toggles visibility of a section in the Current Projects panel
+ */
+export const toggleProjectsSectionTool: PanelTool = {
+  name: 'toggle_projects_section',
+  description: 'Toggles the visibility of a section in the Current Projects panel',
+  inputs: {
+    type: 'object',
+    properties: {
+      section: {
+        type: 'string',
+        enum: ['active', 'other', 'byDevice'],
+        description: 'The section to toggle',
+      },
+      expanded: {
+        type: 'boolean',
+        description: 'Whether to expand (true) or collapse (false) the section',
+      },
+    },
+    required: ['section'],
+  },
+  outputs: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      section: { type: 'string' },
+      expanded: { type: 'boolean' },
+    },
+  },
+  tags: ['ui', 'toggle', 'section', 'projects'],
+  tool_call_template: {
+    call_template_type: 'panel_event',
+    event_type: 'git-sync.current-projects:toggle-section',
+  },
+};
+
+/**
+ * All Current Projects panel tools
+ */
+export const currentProjectsPanelTools: PanelTool[] = [
+  selectProjectTool,
+  setActiveProjectTool,
+  toggleProjectsSectionTool,
+];
+
+/**
+ * Current Projects Panel tools metadata for registration
+ */
+export const currentProjectsPanelToolsMetadata: PanelToolsMetadata = {
+  id: 'git-sync.current-projects',
+  name: 'Current Projects Panel',
+  description: 'Tools for managing and viewing current projects',
+  tools: currentProjectsPanelTools,
+};
