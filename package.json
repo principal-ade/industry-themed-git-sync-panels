@@ -1,6 +1,6 @@
 {
   "name": "@industry-theme/git-sync-panels",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Git-Sync panels including GitHub Social Network with real-time presence indicators",
   "type": "module",
   "main": "dist/panels.bundle.js",
