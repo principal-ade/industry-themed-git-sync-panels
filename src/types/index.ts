@@ -59,6 +59,17 @@ export type {
   GitHubServiceInterface,
   AuthState,
   ConnectionState,
+  // Slice data types
+  GitHubSocialSliceData,
+  PresenceSliceData,
+  CurrentProjectsSliceData,
+  // Panel-specific typed props (v0.4.2 migration)
+  GitHubSocialPanelActions,
+  GitHubSocialPanelContext,
+  GitHubSocialPanelPropsTyped,
+  CurrentProjectsPanelActions,
+  CurrentProjectsPanelContext,
+  CurrentProjectsPanelPropsTyped,
 } from './presence';
 
 // Re-export current projects types

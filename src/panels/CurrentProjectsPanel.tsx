@@ -16,7 +16,7 @@ import {
   Clock,
 } from 'lucide-react';
 
-import type { PanelComponentProps } from '../types';
+import type { CurrentProjectsPanelPropsTyped, CurrentProjectsSliceData } from '../types/presence';
 
 /**
  * Repository session representing an open project
@@ -888,24 +888,6 @@ export const CurrentProjectsPanelPreview: React.FC = () => {
   );
 };
 
-/**
- * Slice data interface for current-projects
- */
-interface CurrentProjectsSliceData {
-  projects: ProjectSession[];
-  activeProject?: string;
-  currentActivity?: CurrentActivity;
-  isLoading: boolean;
-  error: string | null;
-}
-
-/**
- * Extended actions interface for CurrentProjectsPanel
- */
-interface CurrentProjectsPanelActions {
-  selectProject?: (repoId: string) => Promise<void>;
-  setActiveProject?: (repoId: string) => Promise<void>;
-}
 
 /**
  * CurrentProjectsPanel - Panel wrapper that extracts data from panel context
@@ -913,16 +895,13 @@ interface CurrentProjectsPanelActions {
  * This is the main exported component that integrates with the panel framework.
  * It expects 'current-projects' data slice to be available in the context.
  */
-export const CurrentProjectsPanel: React.FC<PanelComponentProps> = ({
+export const CurrentProjectsPanel: React.FC<CurrentProjectsPanelPropsTyped> = ({
   context,
   actions,
   events,
 }) => {
-  const panelActions = actions as CurrentProjectsPanelActions | undefined;
-
-  // Get data slice from panel context
-  const currentProjectsSlice =
-    context.getSlice<CurrentProjectsSliceData>('current-projects');
+  // Get data slice from panel context (now with direct typed access)
+  const { currentProjects: currentProjectsSlice } = context;
 
   // Handle project selection - emit event and call action
   const handleProjectSelect = useCallback(
@@ -933,9 +912,9 @@ export const CurrentProjectsPanel: React.FC<PanelComponentProps> = ({
         timestamp: Date.now(),
         payload: { repoId },
       });
-      panelActions?.selectProject?.(repoId);
+      actions?.selectProject?.(repoId);
     },
-    [events, panelActions]
+    [events, actions]
   );
 
   // Handle setting active project
@@ -947,9 +926,9 @@ export const CurrentProjectsPanel: React.FC<PanelComponentProps> = ({
         timestamp: Date.now(),
         payload: { repoId },
       });
-      panelActions?.setActiveProject?.(repoId);
+      actions?.setActiveProject?.(repoId);
     },
-    [events, panelActions]
+    [events, actions]
   );
 
   return (
@@ -957,7 +936,7 @@ export const CurrentProjectsPanel: React.FC<PanelComponentProps> = ({
       projects={currentProjectsSlice?.data?.projects ?? []}
       activeProject={currentProjectsSlice?.data?.activeProject}
       currentActivity={currentProjectsSlice?.data?.currentActivity}
-      isLoading={context.isSliceLoading('current-projects')}
+      isLoading={currentProjectsSlice?.loading ?? false}
       error={currentProjectsSlice?.data?.error ?? null}
       onProjectSelect={handleProjectSelect}
       onSetActiveProject={handleSetActiveProject}

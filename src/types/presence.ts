@@ -171,3 +171,92 @@ export interface AuthState {
 export interface ConnectionState {
   isConnected: boolean;
 }
+
+// ============================================================================
+// Panel-specific typed interfaces (v0.4.2 migration)
+// ============================================================================
+
+import type { PanelActions, PanelComponentProps, DataSlice } from '@principal-ade/panel-framework-core';
+
+/**
+ * GitHub Social slice data structure
+ */
+export interface GitHubSocialSliceData {
+  isAuthenticated: boolean;
+  isAuthLoading: boolean;
+  isLoggingIn: boolean;
+  loginError: string | null;
+  user: GitHubUser | null;
+  socialData: SocialData;
+  isLoading: boolean;
+  error: string | null;
+}
+
+/**
+ * Presence slice data structure
+ */
+export interface PresenceSliceData {
+  isConnected: boolean;
+  isVisible: boolean;
+  users: UserPresence[];
+}
+
+/**
+ * Current projects slice data structure
+ */
+export interface CurrentProjectsSliceData {
+  projects: import('../panels/CurrentProjectsPanel').ProjectSession[];
+  activeProject?: string;
+  currentActivity?: import('../panels/CurrentProjectsPanel').CurrentActivity;
+  error: string | null;
+}
+
+/**
+ * Actions for GitHubSocialPanel
+ */
+export interface GitHubSocialPanelActions extends PanelActions {
+  login?: () => Promise<void>;
+  toggleVisibility?: () => Promise<void>;
+  connect?: () => Promise<void>;
+  disconnect?: () => Promise<void>;
+  selectUser?: (username: string) => Promise<void>;
+}
+
+/**
+ * Context for GitHubSocialPanel
+ */
+export interface GitHubSocialPanelContext {
+  githubSocial: DataSlice<GitHubSocialSliceData>;
+  presence: DataSlice<PresenceSliceData>;
+}
+
+/**
+ * Typed props for GitHubSocialPanel
+ */
+export type GitHubSocialPanelPropsTyped = PanelComponentProps<
+  GitHubSocialPanelActions,
+  GitHubSocialPanelContext
+>;
+
+/**
+ * Actions for CurrentProjectsPanel
+ */
+export interface CurrentProjectsPanelActions extends PanelActions {
+  selectProject?: (repoId: string) => Promise<void>;
+  setActiveProject?: (repoId: string) => Promise<void>;
+}
+
+/**
+ * Context for CurrentProjectsPanel
+ */
+export interface CurrentProjectsPanelContext {
+  currentProjects: DataSlice<CurrentProjectsSliceData>;
+}
+
+/**
+ * Typed props for CurrentProjectsPanel
+ */
+export type CurrentProjectsPanelPropsTyped = PanelComponentProps<
+  CurrentProjectsPanelActions,
+  CurrentProjectsPanelContext
+>;

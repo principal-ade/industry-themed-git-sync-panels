@@ -11,7 +11,6 @@ import {
   Users,
 } from 'lucide-react';
 
-import type { PanelComponentProps } from '../types';
 import { UserAvatar } from '../components/UserAvatar';
 import type {
   GitHubUser,
@@ -20,6 +19,8 @@ import type {
   SocialData,
   UserPresence,
   PresenceStatus,
+  GitHubSocialPanelPropsTyped,
+  GitHubSocialPanelActions,
 } from '../types/presence';
 
 export interface GitHubSocialPanelProps {
@@ -1017,45 +1018,19 @@ export const GitHubSocialPanelPreview: React.FC = () => {
 /**
  * Extended actions interface for GitSyncPanel
  */
-interface GitSyncPanelActions {
-  login?: () => Promise<void>;
-  toggleVisibility?: () => Promise<void>;
-  connect?: () => Promise<void>;
-  disconnect?: () => Promise<void>;
-  selectUser?: (username: string) => Promise<void>;
-}
-
 /**
  * GitHubSocialPanel - Panel wrapper that extracts data from panel context
  *
  * This is the main exported component that integrates with the panel framework.
  * It expects 'github-social' and 'presence' data slices to be available in the context.
  */
-export const GitHubSocialPanel: React.FC<PanelComponentProps> = ({
+export const GitHubSocialPanel: React.FC<GitHubSocialPanelPropsTyped> = ({
   context,
   actions,
   events,
 }) => {
-  // Cast actions to our extended type
-  const panelActions = actions as GitSyncPanelActions | undefined;
-
-  // Get data slices from panel context
-  const githubSocialSlice = context.getSlice<{
-    isAuthenticated: boolean;
-    isAuthLoading: boolean;
-    isLoggingIn: boolean;
-    loginError: string | null;
-    user: GitHubUser | null;
-    socialData: SocialData;
-    isLoading: boolean;
-    error: string | null;
-  }>('github-social');
-
-  const presenceSlice = context.getSlice<{
-    isConnected: boolean;
-    isVisible: boolean;
-    users: UserPresence[];
-  }>('presence');
+  // Get data slices from panel context (now with direct typed access)
+  const { githubSocial: githubSocialSlice, presence: presenceSlice } = context;
 
   // Default empty social data
   const emptySocialData: SocialData = {
@@ -1075,8 +1050,8 @@ export const GitHubSocialPanel: React.FC<PanelComponentProps> = ({
       payload: { username },
     });
     // Also call the action if provided
-    panelActions?.selectUser?.(username);
-  }, [events, panelActions]);
+    actions?.selectUser?.(username);
+  }, [events, actions]);
 
   return (
     <GitHubSocialPanelContent
@@ -1085,13 +1060,13 @@ export const GitHubSocialPanel: React.FC<PanelComponentProps> = ({
       isLoggingIn={githubSocialSlice?.data?.isLoggingIn ?? false}
       loginError={githubSocialSlice?.data?.loginError ?? null}
       user={githubSocialSlice?.data?.user ?? null}
-      onLogin={panelActions?.login}
+      onLogin={actions?.login}
       socialData={githubSocialSlice?.data?.socialData ?? emptySocialData}
-      isLoading={context.isSliceLoading('github-social')}
+      isLoading={githubSocialSlice?.loading ?? false}
       error={githubSocialSlice?.data?.error ?? null}
       isConnected={presenceSlice?.data?.isConnected ?? false}
       isVisible={presenceSlice?.data?.isVisible ?? true}
-      onVisibilityToggle={panelActions?.toggleVisibility}
+      onVisibilityToggle={actions?.toggleVisibility}
       presenceData={presenceSlice?.data?.users ?? []}
       onUserSelect={handleUserSelect}
     />

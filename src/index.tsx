@@ -7,7 +7,7 @@ import { gitHubSocialPanelTools, currentProjectsPanelTools } from './tools';
  * Export array of panel definitions.
  * This is the required export for panel extensions.
  */
-export const panels: PanelDefinition[] = [
+export const panels: PanelDefinition<any, any>[] = [
   {
     metadata: {
       id: 'git-sync.github-social',
@@ -17,23 +17,22 @@ export const panels: PanelDefinition[] = [
       author: 'Principal ADE',
       description:
         'View coworkers, followers, and following with real-time presence indicators',
-      slices: ['github-social', 'presence'],
+      slices: ['githubSocial', 'presence'], // Typed context slice declaration
       tools: gitHubSocialPanelTools,
     },
     component: GitHubSocialPanel,
 
     onMount: async (context: PanelContextValue) => {
       // Refresh GitHub social data if available
-      if (
-        context.hasSlice('github-social') &&
-        !context.isSliceLoading('github-social')
-      ) {
-        await context.refresh('repository', 'github-social');
+      const githubSocialSlice = context.getSlice('githubSocial');
+      if (githubSocialSlice && !githubSocialSlice.loading) {
+        await githubSocialSlice.refresh();
       }
 
       // Refresh presence data if available
-      if (context.hasSlice('presence') && !context.isSliceLoading('presence')) {
-        await context.refresh('repository', 'presence');
+      const presenceSlice = context.getSlice('presence');
+      if (presenceSlice && !presenceSlice.loading) {
+        await presenceSlice.refresh();
       }
     },
 
@@ -50,18 +49,16 @@ export const panels: PanelDefinition[] = [
       author: 'Principal ADE',
       description:
         'View repositories you are currently working on with activity status',
-      slices: ['current-projects'],
+      slices: ['currentProjects'], // Typed context slice declaration
       tools: currentProjectsPanelTools,
     },
     component: CurrentProjectsPanel,
 
     onMount: async (context: PanelContextValue) => {
       // Refresh current projects data if available
-      if (
-        context.hasSlice('current-projects') &&
-        !context.isSliceLoading('current-projects')
-      ) {
-        await context.refresh('repository', 'current-projects');
+      const currentProjectsSlice = context.getSlice('currentProjects');
+      if (currentProjectsSlice && !currentProjectsSlice.loading) {
+        await currentProjectsSlice.refresh();
       }
     },
 
