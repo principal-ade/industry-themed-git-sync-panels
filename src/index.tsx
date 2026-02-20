@@ -150,4 +150,8 @@ export type {
   // Auth types
   AuthState,
   ConnectionState,
+  // Slice data types
+  GitHubSocialSliceData,
+  PresenceSliceData,
+  CurrentProjectsSliceData,
 } from './types/presence';
