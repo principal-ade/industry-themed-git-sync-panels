@@ -131,12 +131,8 @@ export const Default: Story = {
     projects: mockProjects,
     activeProject: 'principal-ai/control-tower',
     currentActivity: mockActivity,
-    onProjectSelect: (repoId) => {
-      console.log('Project selected:', repoId);
-    },
-    onSetActiveProject: (repoId) => {
-      console.log('Set active project:', repoId);
-    },
+    onProjectSelect: () => {},
+    onSetActiveProject: () => {},
   },
 };
 

@@ -16,7 +16,7 @@ import {
   Clock,
 } from 'lucide-react';
 
-import type { CurrentProjectsPanelPropsTyped, CurrentProjectsSliceData } from '../types/presence';
+import type { CurrentProjectsPanelPropsTyped } from '../types/presence';
 
 /**
  * Repository session representing an open project

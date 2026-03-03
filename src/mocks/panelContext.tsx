@@ -11,6 +11,22 @@ import type {
 } from '../types';
 
 /**
+ * Mock context slices type for Storybook
+ */
+interface MockContextSlices {
+  git: DataSlice<typeof mockGitStatusData>;
+  markdown: DataSlice<{ path: string; title: string; lastModified: number }[]>;
+  fileTree: DataSlice<{
+    name: string;
+    path: string;
+    type: string;
+    children?: { name: string; path: string; type: string }[];
+  }>;
+  packages: DataSlice<{ name: string; version: string; path: string }[]>;
+  quality: DataSlice<{ coverage: number; issues: number; complexity: number }>;
+}
+
+/**
  * Mock Git Status data for Storybook
  */
 const mockGitStatusData = {
@@ -41,70 +57,59 @@ const createMockSlice = <T,>(
 
 /**
  * Mock Panel Context for Storybook
+ * In v0.5+, slices are accessed directly as properties on the context object
  */
 export const createMockContext = (
-  overrides?: Partial<PanelContextValue>
-): PanelContextValue => {
-  // Create mock data slices
-  const mockSlices = new Map<string, DataSlice>([
-    ['git', createMockSlice('git', mockGitStatusData)],
-    [
-      'markdown',
-      createMockSlice('markdown', [
+  overrides?: Partial<PanelContextValue<MockContextSlices>>
+): PanelContextValue<MockContextSlices> => {
+  // Create mock data slices as direct properties
+  const mockSliceData: MockContextSlices = {
+    git: createMockSlice('git', mockGitStatusData),
+    markdown: createMockSlice('markdown', [
+      {
+        path: 'README.md',
+        title: 'Project README',
+        lastModified: Date.now() - 3600000,
+      },
+      {
+        path: 'docs/API.md',
+        title: 'API Documentation',
+        lastModified: Date.now() - 86400000,
+      },
+    ]),
+    fileTree: createMockSlice('fileTree', {
+      name: 'my-project',
+      path: '/Users/developer/my-project',
+      type: 'directory',
+      children: [
         {
-          path: 'README.md',
-          title: 'Project README',
-          lastModified: Date.now() - 3600000,
+          name: 'src',
+          path: '/Users/developer/my-project/src',
+          type: 'directory',
         },
         {
-          path: 'docs/API.md',
-          title: 'API Documentation',
-          lastModified: Date.now() - 86400000,
+          name: 'package.json',
+          path: '/Users/developer/my-project/package.json',
+          type: 'file',
         },
-      ]),
-    ],
-    [
-      'fileTree',
-      createMockSlice('fileTree', {
-        name: 'my-project',
-        path: '/Users/developer/my-project',
-        type: 'directory',
-        children: [
-          {
-            name: 'src',
-            path: '/Users/developer/my-project/src',
-            type: 'directory',
-          },
-          {
-            name: 'package.json',
-            path: '/Users/developer/my-project/package.json',
-            type: 'file',
-          },
-        ],
-      }),
-    ],
-    [
-      'packages',
-      createMockSlice('packages', [
-        { name: 'react', version: '19.0.0', path: '/node_modules/react' },
-        {
-          name: 'typescript',
-          version: '5.0.4',
-          path: '/node_modules/typescript',
-        },
-      ]),
-    ],
-    [
-      'quality',
-      createMockSlice('quality', {
-        coverage: 85,
-        issues: 3,
-        complexity: 12,
-      }),
-    ],
-  ]);
+      ],
+    }),
+    packages: createMockSlice('packages', [
+      { name: 'react', version: '19.0.0', path: '/node_modules/react' },
+      {
+        name: 'typescript',
+        version: '5.0.4',
+        path: '/node_modules/typescript',
+      },
+    ]),
+    quality: createMockSlice('quality', {
+      coverage: 85,
+      issues: 3,
+      complexity: 12,
+    }),
+  };
 
-  const defaultContext: PanelContextValue = {
+  const defaultContext: PanelContextValue<MockContextSlices> = {
     currentScope: {
       type: 'repository',
       workspace: {
@@ -116,37 +121,6 @@ export const createMockContext = (
         path: '/Users/developer/my-project',
       },
     },
-    slices: mockSlices,
-    getSlice: <T,>(name: string): DataSlice<T> | undefined => {
-      return mockSlices.get(name) as DataSlice<T> | undefined;
-    },
-    getWorkspaceSlice: <T,>(name: string): DataSlice<T> | undefined => {
-      const slice = mockSlices.get(name);
-      return slice?.scope === 'workspace'
-        ? (slice as DataSlice<T>)
-        : undefined;
-    },
-    getRepositorySlice: <T,>(name: string): DataSlice<T> | undefined => {
-      const slice = mockSlices.get(name);
-      return slice?.scope === 'repository'
-        ? (slice as DataSlice<T>)
-        : undefined;
-    },
-    hasSlice: (name: string, scope?: 'workspace' | 'repository'): boolean => {
-      const slice = mockSlices.get(name);
-      if (!slice) return false;
-      if (!scope) return true;
-      return slice.scope === scope;
-    },
-    isSliceLoading: (
-      name: string,
-      scope?: 'workspace' | 'repository'
-    ): boolean => {
-      const slice = mockSlices.get(name);
-      if (!slice) return false;
-      if (scope && slice.scope !== scope) return false;
-      return slice.loading;
-    },
     refresh: async (
       scope?: 'workspace' | 'repository',
       slice?: string
@@ -154,6 +128,8 @@ export const createMockContext = (
       // eslint-disable-next-line no-console
       console.log('[Mock] Context refresh called', { scope, slice });
     },
+    // Spread mock slice data as direct properties
+    ...mockSliceData,
   };
 
   return { ...defaultContext, ...overrides };

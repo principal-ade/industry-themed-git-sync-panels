@@ -20,7 +20,6 @@ import type {
   UserPresence,
   PresenceStatus,
   GitHubSocialPanelPropsTyped,
-  GitHubSocialPanelActions,
 } from '../types/presence';
 
 export interface GitHubSocialPanelProps {
