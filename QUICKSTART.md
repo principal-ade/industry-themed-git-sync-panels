@@ -6,7 +6,6 @@ Get your panel extension up and running in minutes!
 
 ```bash
 bun install
-# or: npm install
 ```
 
 ## 2. Customize Your Panel

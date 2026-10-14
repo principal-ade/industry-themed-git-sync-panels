@@ -1,52 +1,27 @@
 /**
  * Presence API Types
- * Types for user presence and GitHub social data
+ * Re-exported from @principal-ai/control-tower-core for consistency
  */
 
-export interface DeviceInfo {
-  agentId: string;
-  deviceName?: string;
-  platform?: string;
-  connectedAt: number;
-  lastHeartbeat: number;
-}
+import type {
+  DeviceInfo as _DeviceInfo,
+  RepositorySession as _RepositorySession,
+  SerializableUserPresence,
+  PresenceStats as _PresenceStats,
+  PresenceStatus as _PresenceStatus,
+} from '@principal-ai/control-tower-core';
 
-export interface RepositorySession {
-  repoId: string;
-  branch: string;
-  openedAt: number;
-  lastActivity: number;
-  currentFile?: string;
-  hasUnsavedChanges?: boolean;
-  permissions: {
-    canRead: boolean;
-    canWrite: boolean;
-    canAdmin: boolean;
-  };
-}
-
-export interface UserPresence {
-  userId: string;
-  status: 'online' | 'away' | 'offline';
-  openRepositories: RepositorySession[];
-  activeRepository?: string;
-  lastSeen: number;
-  devices: DeviceInfo[];
-  statusMessage?: string;
-}
-
-export interface PresenceStats {
-  totalOnline: number;
-  totalRepositories: number;
-  activeCollaborations: number;
-}
+// Re-export with aliases for backward compatibility
+export type DeviceInfo = _DeviceInfo;
+export type RepositorySession = _RepositorySession;
+export type UserPresence = SerializableUserPresence;
+export type PresenceStats = _PresenceStats;
+export type PresenceStatus = _PresenceStatus;
 
 export interface PresenceData {
   users: UserPresence[];
   stats: PresenceStats;
 }
-
-export type PresenceStatus = 'online' | 'away' | 'offline';
 
 /**
  * GitHub User Types

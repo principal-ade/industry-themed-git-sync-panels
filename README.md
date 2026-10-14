@@ -26,7 +26,6 @@ cd my-panel-extension
 
 # Install dependencies
 bun install
-# or: npm install
 ```
 
 ### 2. Customize Your Package

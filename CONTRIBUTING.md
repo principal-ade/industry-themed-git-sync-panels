@@ -18,7 +18,6 @@ cd panel-starter
 
 # Install dependencies
 bun install
-# or: npm install
 ```
 
 ## Development Workflow

@@ -38,8 +38,9 @@ const createMockPresence = (
   userId,
   status,
   openRepositories: [],
-  lastSeen: Date.now(),
-  devices: [],
+  lastActivity: Date.now(),
+  firstConnectedAt: Date.now() - 3600000,
+  devices: {},
 });
 
 // Mock data sets
